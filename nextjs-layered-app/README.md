@@ -1,36 +1,126 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Next.js Layered Architecture Example
 
-## Getting Started
+A demonstration of clean layered architecture in a Next.js application, designed to showcase how Kratai visualizes code structure and dependencies.
 
-First, run the development server:
+## Architecture Overview
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+This project implements a 3-layer architecture:
+
+```
+app/                           # Next.js App Router (Presentation/Routes)
+└── api/                       # API route handlers
+
+lib/
+├── l2_controllers/            # Controller Layer (Presentation Logic)
+│   ├── AuthController.ts      # Handles authentication requests
+│   ├── UserController.ts      # Handles user operations
+│   └── AdminController.ts     # Handles admin operations
+│
+├── l3_services/               # Business Logic Layer (Domain Models)
+│   ├── User.ts                # User domain model with business logic
+│   ├── Admin.ts               # Admin model (extends User)
+│   └── AuthManager.ts         # Authentication business logic
+│
+└── l4_repositories/           # Infrastructure Layer (Data Access)
+    └── UserRepository.ts      # File-based data persistence
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Layer Dependencies
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **L2 (Controllers)** → calls → **L3 (Business Logic)** → calls → **L4 (Repositories)**
+- Dependencies flow in one direction: L2 → L3 → L4
+- Each layer only knows about the layer directly below it
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Features Demonstrated
 
-## Learn More
+### Inheritance
+- `Admin` class extends `User` class
+- Shows polymorphic behavior in Kratai diagrams
 
-To learn more about Next.js, take a look at the following resources:
+### Composition
+- Controllers contain/use Business Logic classes
+- Business Logic classes use Repositories
+- Clear dependency injection patterns
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Business Logic Examples
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**User Class:**
+- Email validation
+- Password requirements validation
+- Account activation/deactivation
 
-## Deploy on Vercel
+**Admin Class (extends User):**
+- Ban users
+- Promote users to admin
+- View all users
+- Delete users permanently
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**AuthManager:**
+- Password hashing
+- Login authentication
+- Token generation
+- User registration
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## API Endpoints
+
+### Authentication
+- `POST /api/auth/register` - Register new user
+- `POST /api/auth/login` - Login
+- `POST /api/auth/logout` - Logout
+
+### User Operations
+- `GET /api/users/:id` - Get user by ID
+- `PUT /api/users/:id` - Update user
+- `PUT /api/users/:id/password` - Change password
+
+### Admin Operations
+- `GET /api/admin/users` - Get all users
+- `DELETE /api/admin/users/:id` - Delete user
+- `POST /api/admin/users/:id/ban` - Ban user
+- `POST /api/admin/users/:id/promote` - Promote to admin
+
+## Data Storage
+
+Uses file-based JSON storage (`data/users.json`) for simplicity and portability.
+
+## Visualizing with Kratai
+
+1. Install Kratai extension in VS Code
+2. Open this project
+3. Open Kratai visualization panel
+4. Explore:
+   - Class diagrams showing User/Admin inheritance
+   - Dependencies between layers
+   - Click any method to see sequence diagrams showing execution flow
+
+## Running the Project
+
+```bash
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) with your browser.
+
+## Testing the API
+
+```bash
+# Register a user
+curl -X POST http://localhost:3000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","password":"password123","name":"John Doe"}'
+
+# Login
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","password":"password123"}'
+```
+
+## Learning Objectives
+
+This example demonstrates:
+1. ✅ Clear separation of concerns across layers
+2. ✅ Single Responsibility Principle - each class has one job
+3. ✅ Dependency inversion - layers depend on abstractions
+4. ✅ Inheritance and polymorphism (User → Admin)
+5. ✅ How Kratai visualizes these architectural patterns
