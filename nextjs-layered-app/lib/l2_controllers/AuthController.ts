@@ -1,8 +1,7 @@
 // L2 - Controller Layer: Authentication Controller
 import { NextRequest, NextResponse } from 'next/server';
-import { AuthManager } from '../l3_services/AuthManager';
+import { AuthManager, LoginCredentials } from '../l3_domain/AuthManager';
 import { UserRepository } from '../l4_repositories/UserRepository';
-import { LoginCredentials } from '../types';
 
 export class AuthController {
   private authManager: AuthManager;

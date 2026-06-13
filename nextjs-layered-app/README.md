@@ -16,14 +16,16 @@ lib/
 │   ├── UserController.ts      # Handles user operations
 │   └── AdminController.ts     # Handles admin operations
 │
-├── l3_services/               # Business Logic Layer (Domain Models)
-│   ├── User.ts                # User domain model with business logic
+├── l3_domain/                 # Domain/Business Logic Layer
+│   ├── User.ts                # User domain model + UserData type
 │   ├── Admin.ts               # Admin model (extends User)
-│   └── AuthManager.ts         # Authentication business logic
+│   └── AuthManager.ts         # Auth business logic + auth types
 │
 └── l4_repositories/           # Infrastructure Layer (Data Access)
     └── UserRepository.ts      # File-based data persistence
 ```
+
+**Note:** Each domain file defines its own types - no shared types file. This enforces clear ownership and layer boundaries.
 
 ## Layer Dependencies
 

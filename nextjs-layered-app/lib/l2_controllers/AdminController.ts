@@ -1,7 +1,7 @@
 // L2 - Controller Layer: Admin Controller
 import { NextRequest, NextResponse } from 'next/server';
-import { Admin } from '../l3_services/Admin';
-import { User } from '../l3_services/User';
+import { Admin } from '../l3_domain/Admin';
+import { User } from '../l3_domain/User';
 import { UserRepository } from '../l4_repositories/UserRepository';
 
 export class AdminController {

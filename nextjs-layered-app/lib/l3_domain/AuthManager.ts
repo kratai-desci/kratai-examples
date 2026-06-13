@@ -1,9 +1,20 @@
 // L3 - Business Logic Layer: Authentication Manager
-import { User } from './User';
+import { User, UserRole } from './User';
 import { Admin } from './Admin';
 import { UserRepository } from '../l4_repositories/UserRepository';
-import { LoginCredentials, AuthToken } from '../types';
 import { createHash, randomBytes } from 'crypto';
+
+// Authentication Types
+export interface LoginCredentials {
+  email: string;
+  password: string;
+}
+
+export interface AuthToken {
+  token: string;
+  userId: string;
+  role: UserRole;
+}
 
 export class AuthManager {
   private repository: UserRepository;
