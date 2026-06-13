@@ -1,83 +1,78 @@
 # Next.js Layered Architecture Example
 
-A demonstration of clean layered architecture in a Next.js application, designed to showcase how Kratai visualizes code structure and dependencies.
+A demonstration of clean 4-layer architecture in a Next.js application, showcasing pragmatic separation of concerns with numbered folders.
 
 ## Architecture Overview
 
-This project implements a **5-layer architecture** with strict unidirectional dependencies:
+This project implements a **4-layer architecture** with strict unidirectional dependencies and horizontal layer communication. See [ARCHITECTURE.md](./ARCHITECTURE.md) for detailed documentation.
 
 ```
-app/                           # Next.js App Router (Presentation/Routes)
+app/                           # L1: Presentation Layer
+├── page.tsx                   # Frontend UI
 └── api/                       # API route handlers
 
 lib/
-├── l2_controllers/            # Controller Layer (Presentation Logic)
-│   ├── AuthController.ts      # Handles authentication requests
-│   ├── UserController.ts      # Handles user operations
-│   └── AdminController.ts     # Handles admin operations
+├── l2_services/               # L2: Services Layer
+│   ├── auth.service.ts        # Consolidated business logic
+│   ├── auth.controller.ts     # Auth API controller
+│   ├── user.controller.ts     # User API controller
+│   └── admin.controller.ts    # Admin API controller
 │
-├── l3_domain/                 # Domain/Business Logic Layer
-│   ├── User.ts                # User domain model with business logic
-│   ├── Admin.ts               # Admin model (extends User)
-│   └── AuthManager.ts         # Authentication business logic
-│
-├── l4_infrastructure/         # Infrastructure Layer (External Services)
+├── l3_data/                   # L3: Data Layer
 │   └── repositories/
-│       └── UserRepository.ts  # File-based data persistence
+│       └── user.repository.ts # Data persistence
 │
-└── l5_models/                 # Data Models Layer (Pure Data Structures)
-    ├── UserData.ts            # User data interface & role type
-    └── AuthData.ts            # Login credentials & auth token types
+└── l4_shared/                 # L4: Shared Foundation
+    └── types/
+        ├── user.types.ts      # User schemas & DTOs
+        └── auth.types.ts      # Auth DTOs
 ```
 
-## Layer Dependencies
-
-**Strict unidirectional flow - no layer knows about layers above it:**
+## Dependency Rules
 
 ```
-L2 (Controllers) 
-  ↓
-L3 (Domain Logic)
-  ↓
-L4 (Infrastructure)
-  ↓
-L5 (Data Models)
+L1 → can use L2, L3, L4
+L2 → can use L3, L4
+L3 → can use L4
+L4 → uses nothing (foundation)
+
+Same layer can call same layer (horizontal dependencies allowed)
 ```
 
-- **L2** calls **L3** and uses **L5** for DTOs
-- **L3** calls **L4** and uses **L5** for data structures
-- **L4** only knows about **L5** (data models)
-- **L5** has zero dependencies (pure data structures)
+**Key principle:** Lower layers never import from higher layers!
 
-**Key principle:** Lower layers never import from upper layers!
+## Key Design Decisions
+
+### Single Service Pattern
+All user/auth business logic consolidated in `AuthService`:
+- User registration & authentication
+- Password management
+- User profile operations  
+- Admin operations (ban, promote, delete)
+
+No separate domain classes - simpler functional approach.
+
+### Type Safety
+- **UserData** - Internal (with password)
+- **PublicUserDTO** - External API (no password)
+- Clear separation prevents security leaks
+
+### Data Layer Organization
+Types and repositories colocated in L3 with horizontal dependencies.
 
 ## Features Demonstrated
 
-### Inheritance
-- `Admin` class extends `User` class
-- Shows polymorphic behavior in Kratai diagrams
+**Business Logic in AuthService:**
+- Email & password validation
+- Password hashing (SHA-256)
+- Account management (activation, deactivation)
+- Role-based operations (user, admin)
+- Token generation
 
-### Composition
-- Controllers contain/use Business Logic classes
-- Business Logic classes use Repositories
-- Clear dependency injection patterns
-
-### Business Logic Examples
-
-**User Class:**
-- Email validation
-- Password requirements validation
-- Account activation/deactivation
-
-**Admin Class (extends User):**
-- Ban users
-- Promote users to admin
-- View all users
-- Delete users permanently
-
-**AuthManager:**
-- Password hashing
-- Login authentication
+**Data Access:**
+- JSON file-based storage
+- Repository pattern
+- CRUD operations
 - Token generation
 - User registration
 

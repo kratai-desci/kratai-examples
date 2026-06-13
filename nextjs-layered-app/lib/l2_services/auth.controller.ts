@@ -1,15 +1,14 @@
-// L2 - Controller Layer: Authentication Controller
+// L2 - Services Layer: Authentication Controller
 import { NextRequest, NextResponse } from 'next/server';
-import { AuthManager } from '../l3_domain/AuthManager';
-import { UserRepository } from '../l4_infrastructure/repositories/UserRepository';
-import { LoginCredentials } from '../l5_models/AuthData';
+import { AuthService } from './auth.service';
+import { LoginCredentialsDTO } from '../l3_data/types/auth.types';
+import { CreateUserDTO } from '../l3_data/types/user.types';
 
 export class AuthController {
-  private authManager: AuthManager;
+  private authService: AuthService;
 
   constructor() {
-    const repository = new UserRepository();
-    this.authManager = new AuthManager(repository);
+    this.authService = new AuthService();
   }
 
   // Handle POST /api/auth/register
@@ -25,16 +24,12 @@ export class AuthController {
         );
       }
 
-      const user = await this.authManager.register(email, password, name);
+      const data: CreateUserDTO = { email, password, name };
+      const result = await this.authService.register(data);
 
       return NextResponse.json({
         message: 'User registered successfully',
-        user: {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-        },
+        user: result.user,
       }, { status: 201 });
     } catch (error) {
       return NextResponse.json(
@@ -48,7 +43,7 @@ export class AuthController {
   async login(request: NextRequest): Promise<NextResponse> {
     try {
       const body = await request.json();
-      const credentials: LoginCredentials = body;
+      const credentials: LoginCredentialsDTO = body;
 
       if (!credentials.email || !credentials.password) {
         return NextResponse.json(
@@ -57,7 +52,7 @@ export class AuthController {
         );
       }
 
-      const authToken = await this.authManager.login(credentials);
+      const authToken = await this.authService.login(credentials);
 
       return NextResponse.json({
         message: 'Login successful',
@@ -86,7 +81,7 @@ export class AuthController {
         );
       }
 
-      this.authManager.logout(token);
+      this.authService.logout(token);
 
       return NextResponse.json({
         message: 'Logout successful',

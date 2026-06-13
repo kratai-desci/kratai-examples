@@ -1,13 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-
-interface User {
-  id: string;
-  email: string;
-  name: string;
-  role: string;
-}
+import { PublicUserDTO } from '@/lib/l3_data/types/user.types';
 
 export default function Home() {
   const [view, setView] = useState<'register' | 'login'>('register');
@@ -15,7 +9,7 @@ export default function Home() {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<PublicUserDTO | null>(null);
   const [token, setToken] = useState('');
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -111,7 +105,7 @@ export default function Home() {
           <h1 className="text-3xl font-bold text-gray-800 mb-2">
             Layered Architecture Demo
           </h1>
-          <p className="text-gray-600">5-Layer User Management System</p>
+          <p className="text-gray-600">3-Layer User Management System</p>
         </div>
 
         <div className="flex gap-2 mb-6">
@@ -224,7 +218,7 @@ export default function Home() {
 
         <div className="mt-6 pt-6 border-t border-gray-200">
           <p className="text-xs text-gray-500 text-center">
-            Architecture: L2 (Controllers) → L3 (Domain) → L4 (Infrastructure) → L5 (Models)
+            Architecture: L2 (Services) → L3 (Data: Types + Repositories)
           </p>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { AuthController } from '@/lib/l2_controllers/AuthController';
+import { AuthController } from '@/lib/l2_services/auth.controller';
 import { NextRequest } from 'next/server';
 
 const controller = new AuthController();
