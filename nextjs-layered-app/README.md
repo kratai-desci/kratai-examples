@@ -43,6 +43,9 @@ Same layer can call same layer (horizontal dependencies allowed)
 
 ## Key Design Decisions
 
+### No Controller Layer
+API routes call services directly - Next.js routes already handle HTTP concerns.
+
 ### Single Service Pattern
 All user/auth business logic consolidated in `AuthService`:
 - User registration & authentication

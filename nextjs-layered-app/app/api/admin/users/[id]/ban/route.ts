@@ -1,12 +1,23 @@
-import { AdminController } from '@/lib/l2_services/admin.controller';
-import { NextRequest } from 'next/server';
+import { AuthService } from '@/lib/l2_services/auth.service';
+import { NextRequest, NextResponse } from 'next/server';
 
-const controller = new AdminController();
+const authService = new AuthService();
 
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await params;
-  return controller.banUser(id);
+  try {
+    const { id } = await params;
+    await authService.banUser(id);
+
+    return NextResponse.json({
+      message: 'User banned successfully',
+    });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Failed to ban user' },
+      { status: 400 }
+    );
+  }
 }

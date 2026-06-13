@@ -1,8 +1,29 @@
-import { AuthController } from '@/lib/l2_services/auth.controller';
-import { NextRequest } from 'next/server';
+import { AuthService } from '@/lib/l2_services/auth.service';
+import { NextRequest, NextResponse } from 'next/server';
 
-const controller = new AuthController();
+const authService = new AuthService();
 
 export async function POST(request: NextRequest) {
-  return controller.logout(request);
+  try {
+    const body = await request.json();
+    const { token } = body;
+
+    if (!token) {
+      return NextResponse.json(
+        { error: 'Token is required' },
+        { status: 400 }
+      );
+    }
+
+    authService.logout(token);
+
+    return NextResponse.json({
+      message: 'Logout successful',
+    });
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'Logout failed' },
+      { status: 400 }
+    );
+  }
 }

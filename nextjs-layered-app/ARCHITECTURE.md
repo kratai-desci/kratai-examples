@@ -11,10 +11,7 @@ app/                              # L1: Presentation Layer
 
 lib/
 ├── l2_services/                  # L2: Services Layer
-│   ├── auth.service.ts          # Consolidated auth & user business logic
-│   ├── auth.controller.ts       # Auth API controller
-│   ├── user.controller.ts       # User API controller
-│   └── admin.controller.ts      # Admin API controller
+│   └── auth.service.ts          # Consolidated auth & user business logic
 │
 └── l3_data/                      # L3: Data Layer
     ├── types/
@@ -47,14 +44,14 @@ Same layer can import from same layer (horizontal dependencies allowed)
 - **Imports:** Controllers from L2, DTOs from L3
 - **No Business Logic:** Routes delegate to L2 controllers
 
-### L2: Services Layer  
-- **Location:** `lib/l2_services/`
+### L2: ServiceAuthService from L2, DTOs from L3
+- **Pattern:** Routes call services directly (no separate controller layer)
 - **Purpose:** Business logic and application orchestration
 - **Contains:**
   - `auth.service.ts` - All user/auth business logic (registration, login, password management, admin operations)
-  - `*.controller.ts` - HTTP controllers that use AuthService
-- **Key Design:** Single service pattern - AuthService handles all user-related operations
+- **Key Design:** Single service handles all operations
 - **Imports:** Repositories from L3, Types from L3
+- **Called by:** API routes directly
 
 ### L3: Data Layer  
 - **Location:** `lib/l3_data/`
@@ -113,6 +110,23 @@ interface AuthTokenDTO { token, userId, role }
 
 ## Architectural Decisions
 
+### Why No Controller Layer?
+
+**API routes ARE the controller layer:**
+- Next.js routes already handle HTTP concerns
+- Adding separate controllers creates unnecessary abstraction
+- More standard for Next.js apps
+
+**Routes call services directly:**
+```typescript
+// app/api/auth/login/route.ts
+export async function POST(req: NextRequest) {
+  const authService = new AuthService();
+  const result = await authService.login(body);
+  return NextResponse.json(result);
+}
+```
+
 ### Why 3 Layers?
 
 **Most pragmatic for Next.js apps:**
@@ -158,23 +172,22 @@ class AuthService {
 ```typescript3 types (same layer):**
 ```typescript
 // L3: user.repository.ts
-import { UserData } from '../types/user.types';
-```
-
-This is clean because:
-- Types and repositories are both data-layer concerns
-- No circular dependencies (types are pure interfaces)
-- Intuitive organization
-- Standard pattern in many architecture
-## Data Flow Example
-
-**User Registration:**
-
-```
-1. L1: page.tsx
-   ↓ User submits {email, password, name}
+imporValidates request
+   ↓ Calls AuthService.register()
    
-2. L1: /api/auth/register/route.ts
+3. L2: auth.service.ts
+   ↓ Validates business rules
+   ↓ Hashes password
+   ↓ Creates UserData
+   ↓ Calls UserRepository.save()
+   
+4. L3: user.repository.ts
+   ↓ Saves UserData to JSON file
+   ↓ Returns UserData
+   
+5. L2 → L1
+   ↓ Transforms UserData → PublicUserDTO
+   ↓ Returns JSON responser/route.ts
    ↓ Calls AuthController.register()
    
 3. L2: auth.controller.ts
@@ -215,12 +228,9 @@ app/ → services/ → repositories/
 This project adds:
 - **Numbered folders** - Clear layer hierarchy
 - **Explicit types layer** - Shared foundation
-- **Controllers** - Separation of HTTP concerns from business logic
 
-Still pragmatic and not over-engineered.
-
-## Adding New Features
-
+4. **L1:** Update `app/api/posts/` routes
+   - Call PostService directly
 ### New Entity (e.g., Post)
 3:** Create `l3_data
 1. **L4:** Create `l4_shared/types/post.types.ts`

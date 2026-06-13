@@ -1,8 +1,16 @@
-import { AdminController } from '@/lib/l2_services/admin.controller';
-import { NextRequest } from 'next/server';
+import { AuthService } from '@/lib/l2_services/auth.service';
+import { NextResponse } from 'next/server';
 
-const controller = new AdminController();
+const authService = new AuthService();
 
 export async function GET() {
-  return controller.getAllUsers();
+  try {
+    const users = await authService.getAllUsers();
+    return NextResponse.json({ users });
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'Failed to fetch users' },
+      { status: 500 }
+    );
+  }
 }
