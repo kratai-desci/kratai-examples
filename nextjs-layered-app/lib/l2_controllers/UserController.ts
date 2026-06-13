@@ -1,7 +1,7 @@
 // L2 - Controller Layer: User Controller
 import { NextRequest, NextResponse } from 'next/server';
 import { User } from '../l3_domain/User';
-import { UserRepository } from '../l4_repositories/UserRepository';
+import { UserRepository } from '../l4_infrastructure/repositories/UserRepository';
 
 export class UserController {
   private repository: UserRepository;

@@ -4,7 +4,7 @@ A demonstration of clean layered architecture in a Next.js application, designed
 
 ## Architecture Overview
 
-This project implements a 3-layer architecture:
+This project implements a **5-layer architecture** with strict unidirectional dependencies:
 
 ```
 app/                           # Next.js App Router (Presentation/Routes)
@@ -17,21 +17,39 @@ lib/
 │   └── AdminController.ts     # Handles admin operations
 │
 ├── l3_domain/                 # Domain/Business Logic Layer
-│   ├── User.ts                # User domain model + UserData type
+│   ├── User.ts                # User domain model with business logic
 │   ├── Admin.ts               # Admin model (extends User)
-│   └── AuthManager.ts         # Auth business logic + auth types
+│   └── AuthManager.ts         # Authentication business logic
 │
-└── l4_repositories/           # Infrastructure Layer (Data Access)
-    └── UserRepository.ts      # File-based data persistence
+├── l4_infrastructure/         # Infrastructure Layer (External Services)
+│   └── repositories/
+│       └── UserRepository.ts  # File-based data persistence
+│
+└── l5_models/                 # Data Models Layer (Pure Data Structures)
+    ├── UserData.ts            # User data interface & role type
+    └── AuthData.ts            # Login credentials & auth token types
 ```
-
-**Note:** Each domain file defines its own types - no shared types file. This enforces clear ownership and layer boundaries.
 
 ## Layer Dependencies
 
-- **L2 (Controllers)** → calls → **L3 (Business Logic)** → calls → **L4 (Repositories)**
-- Dependencies flow in one direction: L2 → L3 → L4
-- Each layer only knows about the layer directly below it
+**Strict unidirectional flow - no layer knows about layers above it:**
+
+```
+L2 (Controllers) 
+  ↓
+L3 (Domain Logic)
+  ↓
+L4 (Infrastructure)
+  ↓
+L5 (Data Models)
+```
+
+- **L2** calls **L3** and uses **L5** for DTOs
+- **L3** calls **L4** and uses **L5** for data structures
+- **L4** only knows about **L5** (data models)
+- **L5** has zero dependencies (pure data structures)
+
+**Key principle:** Lower layers never import from upper layers!
 
 ## Features Demonstrated
 
@@ -83,7 +101,27 @@ lib/
 
 ## Data Storage
 
-Uses file-based JSON storage (`data/users.json`) for simplicity and portability.
+Uses file-based JSON storage (`data/users.json`) for simplicity and portability. No external database required.
+
+## Architecture Benefits
+
+### No Circular Dependencies
+- **L4** can safely import **L5** models without creating circular references
+- **L3** domain logic doesn't pollute infrastructure layer
+- Each layer has a single, clear responsibility
+
+### Example Flow: User Registration
+```
+POST /api/auth/register
+  ↓
+AuthController (L2) - validates HTTP request
+  ↓
+AuthManager (L3) - applies business rules
+  ↓
+UserRepository (L4) - persists to file
+  ↓
+UserData (L5) - data structure contract
+```
 
 ## Visualizing with Kratai
 
@@ -121,8 +159,15 @@ curl -X POST http://localhost:3000/api/auth/login \
 ## Learning Objectives
 
 This example demonstrates:
-1. ✅ Clear separation of concerns across layers
-2. ✅ Single Responsibility Principle - each class has one job
-3. ✅ Dependency inversion - layers depend on abstractions
-4. ✅ Inheritance and polymorphism (User → Admin)
-5. ✅ How Kratai visualizes these architectural patterns
+1. ✅ **Strict layer separation** - lower layers never depend on upper layers
+2. ✅ **Single Responsibility Principle** - each class has one job
+3. ✅ **Dependency inversion** - layers depend on abstractions (interfaces in L5)
+4. ✅ **Inheritance and polymorphism** (User → Admin)
+5. ✅ **Clean data flow** through all 5 layers
+6. ✅ **How Kratai visualizes these architectural patterns**
+
+## Why 5 Layers?
+
+- **L2-L4**: Traditional 3-tier architecture (Presentation → Business → Data Access)
+- **L5**: Pure data models separate from infrastructure, preventing circular dependencies
+- This ensures **L4 (Infrastructure)** never imports from **L3 (Domain)**, maintaining clean boundaries

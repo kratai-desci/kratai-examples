@@ -1,6 +1,7 @@
 // L3 - Business Logic Layer: Admin Domain Model (extends User)
-import { User, UserData } from './User';
-import { UserRepository } from '../l4_repositories/UserRepository';
+import { User } from './User';
+import { UserData } from '../l5_models/UserData';
+import { UserRepository } from '../l4_infrastructure/repositories/UserRepository';
 
 export class Admin extends User {
   constructor(data: Partial<UserData>) {

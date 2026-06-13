@@ -1,5 +1,5 @@
 // L4 - Infrastructure Layer: Data Access
-import { UserData } from '../l3_domain/User';
+import { UserData } from '../../l5_models/UserData';
 import fs from 'fs/promises';
 import path from 'path';
 

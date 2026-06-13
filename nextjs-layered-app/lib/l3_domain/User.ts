@@ -1,18 +1,6 @@
 // L3 - Business Logic Layer: User Domain Model
 import { randomUUID } from 'crypto';
-
-// Domain Types
-export type UserRole = 'user' | 'admin';
-
-export interface UserData {
-  id: string;
-  email: string;
-  password: string;
-  name: string;
-  role: UserRole;
-  createdAt: string;
-  isActive: boolean;
-}
+import { UserData, UserRole } from '../l5_models/UserData';
 
 export class User {
   public id: string;

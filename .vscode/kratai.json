@@ -16,7 +16,6 @@
     "nextjs-layered-app/app/api/users/[id]/password",
     "nextjs-layered-app/lib",
     "nextjs-layered-app/lib/l2_controllers",
-    "nextjs-layered-app/lib/l3_services",
     "nextjs-layered-app/lib/l4_repositories"
   ],
   "selectedExtensions": [
@@ -48,5 +47,5 @@
     "enabled": true,
     "baseCommit": "HEAD~1"
   },
-  "lastUpdated": "2026-06-13T00:08:02.805Z"
+  "lastUpdated": "2026-06-13T00:17:49.223Z"
 }
